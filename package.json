@@ -1,0 +1,48 @@
+{
+  "name": "plantstreet",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "node scripts/dev.mjs",
+    "dev:all": "node scripts/dev.mjs all",
+    "dev:web": "node scripts/dev.mjs web",
+    "dev:seller": "node scripts/dev.mjs seller",
+    "dev:api": "node scripts/dev.mjs api",
+    "dev:mobile": "node scripts/dev.mjs mobile",
+    "dev:infra": "node scripts/dev.mjs infra",
+    "dev:infra:down": "node scripts/dev.mjs infra:down",
+    "dev:db": "node scripts/dev.mjs db",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,mjs,js,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,mjs,js,json,md,yml,yaml}\"",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "db:generate": "dotenv -e .env -- pnpm --filter @plantstreet/api exec prisma generate",
+    "db:migrate": "dotenv -e .env -- pnpm --filter @plantstreet/api exec prisma migrate dev",
+    "db:push": "dotenv -e .env -- pnpm --filter @plantstreet/api exec prisma db push",
+    "db:migrate:deploy": "dotenv -e .env -- pnpm --filter @plantstreet/api exec prisma migrate deploy",
+    "db:seed": "dotenv -e .env -- pnpm --filter @plantstreet/api db:seed"
+  },
+  "devDependencies": {
+    "@plantstreet/eslint-config": "workspace:*",
+    "dotenv": "^16.5.0",
+    "dotenv-cli": "^8.0.0",
+    "eslint": "^9.27.0",
+    "prettier": "^3.5.3",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3",
+    "wait-on": "^8.0.3"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "~19.1.4",
+      "@types/react-dom": "~19.1.5"
+    }
+  }
+}

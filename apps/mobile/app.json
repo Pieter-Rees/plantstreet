@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Plantstreet",
+    "slug": "plantstreet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "plantstreet",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "eu.plantstreet.app" },
+    "android": { "package": "eu.plantstreet.app" },
+    "plugins": ["expo-router"]
+  }
+}

@@ -1,0 +1,380 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  buyer
+  seller
+  admin
+}
+
+enum SellerApplicationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum LiveShowStatus {
+  scheduled
+  live
+  ended
+  cancelled
+}
+
+enum OrderStatus {
+  pending_payment
+  paid
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
+enum FulfillmentMethod {
+  shipping
+  local_pickup
+}
+
+enum ReportStatus {
+  open
+  resolved
+  dismissed
+}
+
+enum LiveAuctionStatus {
+  open
+  closed
+  sold
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  role         UserRole @default(buyer)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sellerProfile      SellerProfile?
+  sellerApplication  SellerApplication?
+  addresses          Address[]
+  orders             Order[]            @relation("BuyerOrders")
+  follows            Follow[]           @relation("Follower")
+  chatMessages       ChatMessage[]
+  reports            Report[]           @relation("Reporter")
+  gdprRequests       GdprRequest[]
+  inventoryLocks     InventoryReservation[]
+  liveBids           LiveBid[]
+  leadingAuctions    LiveAuction[] @relation("AuctionHighBidder")
+}
+
+model SellerProfile {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  shopName              String
+  slug                  String   @unique
+  description           String?
+  countryCode           String   @db.Char(2)
+  vacationMode          Boolean  @default(false)
+  returnPolicy          String?
+  stripeConnectId       String?  @unique
+  stripeOnboardingComplete Boolean @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listings        Listing[]
+  liveShows       LiveShow[]
+  shippingProfile ShippingProfile?
+  orders          Order[]          @relation("SellerOrders")
+  followers       Follow[]         @relation("FollowedSeller")
+}
+
+model SellerApplication {
+  id            String                  @id @default(uuid())
+  userId        String                  @unique
+  shopName      String
+  countryCode   String                  @db.Char(2)
+  businessType  String
+  description   String?
+  status        SellerApplicationStatus @default(pending)
+  reviewedAt    DateTime?
+  createdAt     DateTime                @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Listing {
+  id                  String   @id @default(uuid())
+  sellerId            String
+  title               String
+  description         String?
+  priceCents          Int
+  quantity            Int
+  quantityAvailable   Int
+  category            String
+  allowsLocalPickup   Boolean  @default(false)
+  shippingPriceCents  Int      @default(0)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  seller              SellerProfile          @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  images              ListingImage[]
+  liveShowProducts    LiveShowProduct[]
+  orderLines          OrderLine[]
+  inventoryReservations InventoryReservation[]
+  liveAuctions        LiveAuction[]
+}
+
+model ListingImage {
+  id        String   @id @default(uuid())
+  listingId String
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model LiveShow {
+  id          String         @id @default(uuid())
+  sellerId    String
+  title       String
+  description String?
+  status      LiveShowStatus @default(scheduled)
+  scheduledAt DateTime
+  startedAt   DateTime?
+  endedAt     DateTime?
+  livekitRoom String         @unique
+  viewerCount Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  seller           SellerProfile     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  pinnedProducts   LiveShowProduct[]
+  chatMessages     ChatMessage[]
+  orders           Order[]
+  inventoryLocks   InventoryReservation[]
+  liveAuctions     LiveAuction[]
+}
+
+model LiveShowProduct {
+  id         String   @id @default(uuid())
+  liveShowId String
+  listingId  String
+  pinOrder   Int      @default(0)
+  isPinned   Boolean  @default(true)
+  pinnedAt   DateTime @default(now())
+
+  liveShow LiveShow @relation(fields: [liveShowId], references: [id], onDelete: Cascade)
+  listing  Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([liveShowId, listingId])
+}
+
+model LiveAuction {
+  id                String            @id @default(uuid())
+  liveShowId        String
+  listingId         String
+  status            LiveAuctionStatus @default(open)
+  startPriceCents   Int
+  currentBidCents   Int?
+  bidIncrementCents Int               @default(100)
+  buyNowPriceCents  Int?
+  highBidderId      String?
+  endedAt           DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  liveShow   LiveShow  @relation(fields: [liveShowId], references: [id], onDelete: Cascade)
+  listing    Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  highBidder User?     @relation("AuctionHighBidder", fields: [highBidderId], references: [id], onDelete: SetNull)
+  bids       LiveBid[]
+
+  @@index([liveShowId, status])
+}
+
+model LiveBid {
+  id          String   @id @default(uuid())
+  auctionId   String
+  userId      String
+  amountCents Int
+  createdAt   DateTime @default(now())
+
+  auction LiveAuction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([auctionId, createdAt])
+}
+
+model ChatMessage {
+  id         String   @id @default(uuid())
+  liveShowId String
+  userId     String
+  body       String
+  isPinned   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  liveShow LiveShow @relation(fields: [liveShowId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Follow {
+  id        String   @id @default(uuid())
+  followerId String
+  sellerId  String
+  createdAt DateTime @default(now())
+
+  follower User          @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  seller   SellerProfile @relation("FollowedSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, sellerId])
+}
+
+model Address {
+  id           String   @id @default(uuid())
+  userId       String
+  label        String?
+  line1        String
+  line2        String?
+  city         String
+  postalCode   String
+  countryCode  String   @db.Char(2)
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ShippingProfile {
+  id              String   @id @default(uuid())
+  sellerId        String   @unique
+  shipFromLine1   String
+  shipFromCity    String
+  shipFromPostal  String
+  shipFromCountry String   @db.Char(2)
+  euZonesJson     String   @default("[]")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  seller SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+}
+
+model InventoryReservation {
+  id         String   @id @default(uuid())
+  listingId  String
+  userId     String
+  liveShowId String?
+  quantity   Int
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  listing  Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  liveShow LiveShow? @relation(fields: [liveShowId], references: [id], onDelete: SetNull)
+}
+
+model Order {
+  id                 String            @id @default(uuid())
+  buyerId            String
+  sellerId           String
+  liveShowId         String?
+  status             OrderStatus       @default(pending_payment)
+  fulfillmentMethod  FulfillmentMethod
+  subtotalCents      Int
+  shippingCents      Int               @default(0)
+  platformFeeCents   Int               @default(0)
+  totalCents         Int
+  currency           String            @default("EUR")
+  stripePaymentIntentId String?        @unique
+  shippingAddressJson String?
+  trackingNumber     String?
+  shippedAt          DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  buyer    User          @relation("BuyerOrders", fields: [buyerId], references: [id])
+  seller   SellerProfile @relation("SellerOrders", fields: [sellerId], references: [id])
+  liveShow LiveShow?     @relation(fields: [liveShowId], references: [id], onDelete: SetNull)
+  lines    OrderLine[]
+  payment  Payment?
+  shipment Shipment?
+}
+
+model OrderLine {
+  id          String @id @default(uuid())
+  orderId     String
+  listingId   String
+  title       String
+  quantity    Int
+  unitCents   Int
+  totalCents  Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id])
+}
+
+model Payment {
+  id              String   @id @default(uuid())
+  orderId         String   @unique
+  stripeChargeId  String?
+  amountCents     Int
+  currency        String   @default("EUR")
+  status          String
+  createdAt       DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Shipment {
+  id             String   @id @default(uuid())
+  orderId        String   @unique
+  carrier        String?
+  trackingNumber String?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  createdAt      DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Payout {
+  id               String   @id @default(uuid())
+  sellerId         String
+  stripeTransferId String?
+  amountCents      Int
+  currency         String   @default("EUR")
+  status           String
+  createdAt        DateTime @default(now())
+}
+
+model Report {
+  id          String       @id @default(uuid())
+  reporterId  String
+  targetType  String
+  targetId    String
+  reason      String
+  status      ReportStatus @default(open)
+  createdAt   DateTime     @default(now())
+  resolvedAt  DateTime?
+
+  reporter User @relation("Reporter", fields: [reporterId], references: [id])
+}
+
+model GdprRequest {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String
+  status      String   @default("pending")
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

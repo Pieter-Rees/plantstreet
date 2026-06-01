@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+
+FROM node:22-alpine AS base
+RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
+WORKDIR /app
+
+FROM base AS builder
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @plantstreet/shared build
+ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_API_URL=http://localhost:3001
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+RUN pnpm --filter @plantstreet/seller build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN addgroup -S plantstreet && adduser -S plantstreet -G plantstreet
+COPY --from=builder /app/apps/seller/public ./apps/seller/public
+COPY --from=builder --chown=plantstreet:plantstreet /app/apps/seller/.next/standalone ./
+COPY --from=builder --chown=plantstreet:plantstreet /app/apps/seller/.next/static ./apps/seller/.next/static
+USER plantstreet
+EXPOSE 3002
+ENV PORT=3002
+ENV HOSTNAME=0.0.0.0
+CMD ["node", "apps/seller/server.js"]
