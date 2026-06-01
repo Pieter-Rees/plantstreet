@@ -26,7 +26,10 @@ export default function ListingsPage() {
 
   return (
     <AuthHubShell>
-      <PageHeader title="Listings" description="Create and manage products for your shop and live shows." />
+      <PageHeader
+        title="Listings"
+        description="Create and manage products for your shop and live shows."
+      />
       <Card title="New listing">
         <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
         <Input

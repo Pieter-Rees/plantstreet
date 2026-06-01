@@ -22,11 +22,21 @@ export function AuthPage({
   showBrand = false,
 }: AuthPageProps) {
   return (
-    <Container size="narrow" className={cn('mt-12 space-y-6 md:mt-16', className)}>
-      {showBrand ? <AppBrand subtitle={brandSubtitle} /> : null}
-      <PageTitle className="text-2xl md:text-3xl">{title}</PageTitle>
-      <div className="space-y-4">{children}</div>
-      {footer}
+    <Container size="narrow" className={cn('mt-10 md:mt-16', className)}>
+      <div className="surface-card space-y-6 p-8 shadow-card md:p-10">
+        {showBrand ? (
+          <div className="flex justify-center pb-2">
+            <AppBrand subtitle={brandSubtitle} />
+          </div>
+        ) : null}
+        <PageTitle className="text-center text-2xl md:text-3xl">{title}</PageTitle>
+        <div className="space-y-4">{children}</div>
+        {footer ? (
+          <div className="border-t border-border/60 pt-4 text-center text-sm text-muted-foreground">
+            {footer}
+          </div>
+        ) : null}
+      </div>
     </Container>
   );
 }

@@ -31,17 +31,27 @@ export function ChatPanel({
 }: ChatPanelProps) {
   const showComposer = !readOnly && composer !== null;
   return (
-    <div className={cn('flex flex-col rounded-lg border bg-card', className)}>
-      <div className="max-h-96 flex-1 space-y-2 overflow-y-auto p-4">
+    <div
+      className={cn(
+        'flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card',
+        className,
+      )}
+    >
+      <div className="border-b border-border/60 px-4 py-3">
+        <p className="text-sm font-semibold text-foreground">Live chat</p>
+      </div>
+      <div className="max-h-96 flex-1 space-y-3 overflow-y-auto p-4">
         {messages.map((message, index) => (
-          <div key={index} className="text-sm">
-            <strong>{message.user.displayName}:</strong> {message.body}
+          <div key={index} className="text-sm leading-relaxed">
+            <span className="font-semibold text-primary">{message.user.displayName}</span>
+            <span className="text-muted-foreground"> · </span>
+            <span>{message.body}</span>
           </div>
         ))}
       </div>
       {showComposer
         ? (composer ?? (
-            <div className="flex gap-2 border-t p-3">
+            <div className="flex gap-2 border-t border-border/60 bg-surface/50 p-3">
               <Input
                 className="flex-1"
                 value={chatInput}

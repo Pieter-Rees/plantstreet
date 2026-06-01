@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Button } from '../button';
 import { cn } from '../lib/utils';
 import { Container } from '../layout/container';
@@ -16,27 +17,38 @@ export type MarketplaceHeaderProps = {
   brandName?: string;
 };
 
+const navLinks = [
+  { href: '/live', label: 'Live' },
+  { href: '/shop', label: 'Shop' },
+];
+
+function NavLink({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname();
+  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <Link href={href} className={cn('nav-link', isActive && 'nav-link-active')}>
+      {label}
+    </Link>
+  );
+}
+
 export function MarketplaceHeader({
   user,
   onLogout,
   brandName = 'Plantstreet',
 }: MarketplaceHeaderProps) {
   return (
-    <header className="sticky top-0 z-50 border-b bg-card/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/80">
-      <Container className="flex h-16 items-center justify-between py-0">
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-card/90 shadow-soft backdrop-blur-md supports-[backdrop-filter]:bg-card/75">
+      <Container className="flex h-16 items-center justify-between gap-4 py-0">
         <AppBrand name={brandName} />
-        <nav className="flex items-center gap-1 sm:gap-2">
-          <Link href="/live" className="nav-link">
-            Live
-          </Link>
-          <Link href="/shop" className="nav-link">
-            Shop
-          </Link>
+        <nav className="flex items-center gap-1 sm:gap-1.5">
+          {navLinks.map((link) => (
+            <NavLink key={link.href} href={link.href} label={link.label} />
+          ))}
           {user ? (
             <>
-              <Link href="/orders" className="nav-link">
-                Orders
-              </Link>
+              <NavLink href="/orders" label="Orders" />
               <span className={cn('hidden px-2 text-sm text-muted-foreground sm:inline')}>
                 {user.displayName}
               </span>
@@ -49,7 +61,7 @@ export function MarketplaceHeader({
               <Link href="/login" className="nav-link">
                 Log in
               </Link>
-              <Button size="sm" asChild>
+              <Button size="sm" className="rounded-full px-4" asChild>
                 <Link href="/register">Sign up</Link>
               </Button>
             </>

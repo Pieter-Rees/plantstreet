@@ -118,7 +118,11 @@ describe('ApiClient', () => {
     vi.stubGlobal('localStorage', storage);
 
     const client = createSessionApiClient();
-    await client.post('/checkout', { listingId: 'l1', quantity: 1, shippingMethod: 'local_pickup' });
+    await client.post('/checkout', {
+      listingId: 'l1',
+      quantity: 1,
+      shippingMethod: 'local_pickup',
+    });
 
     expect(fetch).toHaveBeenCalledWith(
       expect.any(String),

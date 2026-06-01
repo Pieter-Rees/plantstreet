@@ -14,7 +14,8 @@ describe('ChatPanel', () => {
       />,
     );
 
-    expect(screen.getByText(/Fan:/)).toBeInTheDocument();
+    expect(screen.getByText('Fan')).toBeInTheDocument();
+    expect(screen.getByText('Hello')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(onSend).toHaveBeenCalled();
   });

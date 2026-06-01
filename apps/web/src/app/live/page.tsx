@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Badge, Card, Container, GridListings, PageHeader } from '@plantstreet/ui';
+import { Badge, Button, Card, Container, GridListings, PageHeader } from '@plantstreet/ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,23 +22,29 @@ export default async function LiveListPage() {
         description="Watch sellers go live, chat with the community, and shop in real time."
       />
       <GridListings>
-        {shows.map((show) => (
-          <Card key={show.id} title={show.seller.shopName}>
-            <p className="text-muted-foreground">{show.title}</p>
-            <div className="mt-2">
-              {show.status === 'live' ? (
-                <Badge variant="live">LIVE</Badge>
-              ) : (
-                <Badge variant="secondary">Upcoming</Badge>
-              )}
-            </div>
-            <p className="mt-4">
-              <Link href={`/live/${show.id}`} className="font-medium text-primary hover:underline">
-                Join show →
-              </Link>
-            </p>
+        {shows.length === 0 ? (
+          <Card title="No live shows" description="The greenhouse is quiet right now.">
+            Check back later or browse the shop for available listings.
           </Card>
-        ))}
+        ) : (
+          shows.map((show) => (
+            <Card key={show.id} title={show.seller.shopName}>
+              <p className="text-muted-foreground">{show.title}</p>
+              <div className="mt-3">
+                {show.status === 'live' ? (
+                  <Badge variant="live">Live</Badge>
+                ) : (
+                  <Badge variant="secondary">Upcoming</Badge>
+                )}
+              </div>
+              <div className="mt-5">
+                <Button variant="secondary" size="sm" asChild>
+                  <Link href={`/live/${show.id}`}>Join show</Link>
+                </Button>
+              </div>
+            </Card>
+          ))
+        )}
       </GridListings>
     </Container>
   );

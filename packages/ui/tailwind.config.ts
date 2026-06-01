@@ -44,14 +44,27 @@ const config: Config = {
           DEFAULT: 'hsl(var(--live))',
           foreground: 'hsl(var(--live-foreground))',
         },
+        highlight: {
+          DEFAULT: 'hsl(var(--highlight))',
+          foreground: 'hsl(var(--highlight-foreground))',
+        },
+        surface: 'hsl(var(--surface))',
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+        xl: 'calc(var(--radius) + 4px)',
+        '2xl': 'calc(var(--radius) + 8px)',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+      },
+      boxShadow: {
+        soft: '0 2px 8px -2px hsl(var(--foreground) / 0.06), 0 4px 16px -4px hsl(var(--foreground) / 0.08)',
+        card: '0 1px 3px hsl(var(--foreground) / 0.04), 0 6px 24px -4px hsl(var(--foreground) / 0.06)',
+        lift: '0 8px 32px -8px hsl(var(--foreground) / 0.12)',
       },
     },
   },

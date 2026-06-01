@@ -29,7 +29,7 @@ export const sharedMobileStyles = StyleSheet.create({
   button: {
     backgroundColor: brandTheme.colors.primary,
     padding: 14,
-    borderRadius: brandTheme.radius.md,
+    borderRadius: 999,
     alignItems: 'center',
   },
   buttonSecondary: {
@@ -48,7 +48,7 @@ export const sharedMobileStyles = StyleSheet.create({
   card: {
     backgroundColor: brandTheme.colors.card,
     padding: 16,
-    borderRadius: brandTheme.radius.md,
+    borderRadius: brandTheme.radius.lg,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: brandTheme.colors.border,

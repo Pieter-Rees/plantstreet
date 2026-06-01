@@ -16,7 +16,7 @@ export type ContainerProps = HTMLAttributes<HTMLDivElement> & {
 export function Container({ size = 'default', className, ...props }: ContainerProps) {
   return (
     <div
-      className={cn('mx-auto w-full px-4 py-6 md:px-6', sizeClasses[size], className)}
+      className={cn('mx-auto w-full px-4 py-8 md:px-6 md:py-10', sizeClasses[size], className)}
       {...props}
     />
   );

@@ -11,9 +11,13 @@ export type PageHeaderProps = {
 
 export function PageHeader({ title, description, children, className }: PageHeaderProps) {
   return (
-    <header className={cn('mb-8 space-y-3', className)}>
+    <header className={cn('mb-10 space-y-3', className)}>
       <PageTitle>{title}</PageTitle>
-      {description ? <p className="max-w-2xl text-muted-foreground">{description}</p> : null}
+      {description ? (
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+          {description}
+        </p>
+      ) : null}
       {children}
     </header>
   );

@@ -35,7 +35,10 @@ export default function DashboardPage() {
 
   return (
     <AuthHubShell>
-      <PageHeader title="Dashboard" description="Overview of your store activity and quick actions." />
+      <PageHeader
+        title="Dashboard"
+        description="Overview of your store activity and quick actions."
+      />
       <GridListings>
         <Card title="Upcoming lives">{shows.length} shows</Card>
         <Card title="Orders">{orders.length} recent</Card>

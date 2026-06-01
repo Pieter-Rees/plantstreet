@@ -14,7 +14,10 @@ export default function NewLivePage() {
 
   return (
     <AuthHubShell>
-      <PageHeader title="Schedule live show" description="Set a title and time for your next stream." />
+      <PageHeader
+        title="Schedule live show"
+        description="Set a title and time for your next stream."
+      />
       <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
       <Input
         label="Scheduled at (ISO)"

@@ -13,7 +13,10 @@ export default function SettingsPage() {
 
   return (
     <AuthHubShell>
-      <PageHeader title="Store settings" description="Policies and preferences for your storefront." />
+      <PageHeader
+        title="Store settings"
+        description="Policies and preferences for your storefront."
+      />
       <Input
         label="Return policy"
         value={returnPolicy}

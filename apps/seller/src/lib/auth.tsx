@@ -77,9 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isAuthenticated = Boolean(user && token);
 
   return (
-    <AuthContext.Provider
-      value={{ user, token, authReady, isAuthenticated, api, login, logout }}
-    >
+    <AuthContext.Provider value={{ user, token, authReady, isAuthenticated, api, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

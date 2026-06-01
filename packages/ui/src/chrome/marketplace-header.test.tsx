@@ -10,6 +10,10 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+}));
+
 describe('MarketplaceHeader', () => {
   it('shows sign up when logged out', () => {
     render(<MarketplaceHeader user={null} onLogout={vi.fn()} />);

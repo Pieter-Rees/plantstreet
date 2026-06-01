@@ -6,7 +6,10 @@ export type PageTitleProps = HTMLAttributes<HTMLHeadingElement>;
 export function PageTitle({ className, ...props }: PageTitleProps) {
   return (
     <h1
-      className={cn('text-3xl font-bold tracking-tight text-foreground md:text-4xl', className)}
+      className={cn(
+        'font-display text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl lg:text-[2.75rem]',
+        className,
+      )}
       {...props}
     />
   );

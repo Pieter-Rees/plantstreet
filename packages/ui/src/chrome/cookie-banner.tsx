@@ -20,19 +20,23 @@ export function CookieBanner() {
   return (
     <div
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-50 flex flex-col gap-3 border-t bg-card p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between',
+        'fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border border-border/60 bg-card/95 p-5 shadow-lift backdrop-blur-md sm:flex-row sm:items-center sm:justify-between',
       )}
       role="dialog"
       aria-label="Cookie consent"
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         We use essential cookies for authentication and analytics under GDPR. See our{' '}
-        <a href="/legal/privacy" className="text-primary underline-offset-4 hover:underline">
+        <a
+          href="/legal/privacy"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           Privacy Policy
         </a>
         .
       </p>
       <Button
+        className="shrink-0"
         onClick={() => {
           localStorage.setItem('plantstreet_cookie_consent', 'true');
           setVisible(false);
